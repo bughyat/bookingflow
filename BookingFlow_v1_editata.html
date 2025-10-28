@@ -1,0 +1,2428 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>BookingFlow X - ENHANCED</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #0a0e27;
+            --bg-secondary: #1a1f3a;
+            --text: white;
+            --primary: #00d4ff;
+            --shadow: rgba(0,0,0,0.3);
+        }
+
+        body.light-mode {
+            --bg: #f5f7fa;
+            --bg-secondary: white;
+            --text: #2c3e50;
+            --primary: #3498db;
+            --shadow: rgba(0,0,0,0.08);
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            padding: 10px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 15px;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 10px;
+        }
+
+        h1 {
+            color: var(--primary);
+            font-size: clamp(1.5em, 5vw, 2.5em);
+            margin-bottom: 10px;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .language-select {
+            padding: 6px 12px;
+            background: var(--bg-secondary);
+            color: var(--text);
+            border: 2px solid var(--primary);
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+            transition: all 0.3s;
+            min-width: 120px;
+        }
+
+        .language-select:hover {
+            background: var(--primary);
+            color: black;
+        }
+
+        .language-select option {
+            background: var(--bg-secondary);
+            color: var(--text);
+            padding: 8px;
+        }
+
+        body.light-mode .language-select option {
+            background: white;
+            color: #2c3e50;
+        }
+
+        .dark-toggle {
+            padding: 5px 10px;
+            background: var(--bg-secondary);
+            color: var(--text);
+            border: 2px solid var(--primary);
+            cursor: pointer;
+            border-radius: 5px;
+            font-size: 11px;
+            font-weight: bold;
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 45px;
+        }
+
+        .dark-toggle:hover {
+            background: var(--primary);
+            color: black;
+        }
+
+        .language-selector {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .lang-btn {
+            padding: 5px 10px;
+            background: var(--bg-secondary);
+            color: var(--text);
+            border: 2px solid var(--primary);
+            cursor: pointer;
+            border-radius: 5px;
+            font-size: 11px;
+            font-weight: bold;
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 45px;
+        }
+
+        .lang-btn.active {
+            background: var(--primary);
+            color: black;
+        }
+
+        .demo-controls {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .demo-btn {
+            padding: 5px 10px;
+            background: var(--primary);
+            color: black;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 11px;
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 70px;
+        }
+
+        .demo-btn:hover {
+            background: #00f5ff;
+        }
+
+        /* Footer Styles */
+        .app-footer {
+            margin-top: 30px;
+            padding: 20px;
+            background: var(--bg-secondary);
+            border-top: 3px solid var(--primary);
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .footer-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            color: var(--text);
+            font-size: 13px;
+        }
+
+        .footer-text {
+            color: var(--text);
+        }
+
+        .footer-text strong {
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .footer-divider {
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .footer-badge {
+            background: var(--primary);
+            color: black;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 11px;
+        }
+
+        body.light-mode .footer-badge {
+            background: #3498db;
+            color: white;
+        }
+
+        .demo-btn:disabled {
+            background: #666;
+            cursor: not-allowed;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 10px 15px;
+            background: var(--bg-secondary);
+            color: var(--text);
+            border: 2px solid var(--primary);
+            cursor: pointer;
+            border-radius: 5px;
+            font-size: 12px;
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 100px;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: black;
+        }
+
+        .tab-content {
+            display: none;
+            background: var(--bg-secondary);
+            padding: 12px;
+            border-radius: 10px;
+            border: 2px solid var(--primary);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .section {
+            margin-bottom: 15px;
+            padding: 12px;
+            background: var(--bg);
+            border-left: 4px solid var(--primary);
+            border-radius: 5px;
+        }
+
+        body.light-mode .section {
+            border-left-color: #3498db;
+        }
+
+        .section h3 {
+            color: var(--primary);
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        #serviceOptions, #dateOptions, #timeOptions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .time-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            padding: 15px;
+            background: var(--bg-secondary);
+            border-radius: 10px;
+            border: 2px solid #444;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        body.light-mode .time-grid {
+            border-color: #ddd;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .time-grid #timeOptions {
+            display: contents;
+        }
+
+        .time-grid .option-btn {
+            width: 100%;
+            padding: 14px;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        /* On larger screens, show 2 columns */
+        @media (min-width: 1200px) {
+            .time-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* On medium screens, show 2 columns */
+        @media (min-width: 769px) and (max-width: 1199px) {
+            .time-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* DateTime Container - Responsive Layout */
+        .datetime-container {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .calendar-wrapper {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .time-wrapper {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .time-title {
+            color: var(--primary);
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        body.light-mode .time-title {
+            color: #2c3e50;
+        }
+
+        /* Mobile: Stack vertically */
+        @media (max-width: 768px) {
+            .datetime-container {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .calendar-wrapper,
+            .time-wrapper {
+                width: 100%;
+            }
+
+            .calendar-container {
+                max-width: 100%;
+            }
+
+            .time-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 8px;
+                padding: 12px;
+            }
+
+            .time-grid .option-btn {
+                padding: 12px 8px;
+                font-size: 13px;
+            }
+        }
+
+        /* Calendar Styles */
+        .calendar-container {
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            padding: 10px;
+            width: 100%;
+            max-width: 380px;
+            margin: 0 auto;
+            border: 2px solid #444;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        body.light-mode .calendar-container {
+            border-color: #ddd;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 6px;
+            background: var(--bg);
+            border-radius: 6px;
+            border: 2px solid var(--primary);
+        }
+
+        .calendar-nav-btn {
+            padding: 6px 10px;
+            background: var(--primary);
+            color: black;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 11px;
+            transition: all 0.2s;
+            box-shadow: 0 2px 8px rgba(0, 212, 255, 0.3);
+        }
+
+        .calendar-nav-btn:hover {
+            background: #00f5ff;
+            transform: scale(1.08);
+            box-shadow: 0 4px 12px rgba(0, 212, 255, 0.5);
+        }
+
+        .calendar-month-year {
+            font-size: 14px;
+            font-weight: bold;
+            color: var(--primary);
+            text-transform: capitalize;
+        }
+
+        .calendar-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 3px;
+            margin-bottom: 6px;
+            padding: 5px 0;
+            border-bottom: 2px solid #444;
+        }
+
+        body.light-mode .calendar-weekdays {
+            border-bottom-color: #ddd;
+        }
+
+        .calendar-weekday {
+            text-align: center;
+            padding: 4px;
+            font-weight: bold;
+            color: var(--primary);
+            font-size: 10px;
+        }
+
+        .calendar-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6px;
+            background: var(--bg);
+            border: 2px solid #555;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: bold;
+            transition: all 0.2s;
+            position: relative;
+            min-height: 32px;
+        }
+
+        body.light-mode .calendar-day {
+            border-color: #ccc;
+            background: #f9f9f9;
+        }
+
+        .calendar-day:hover:not(.disabled):not(.empty) {
+            border-color: var(--primary);
+            transform: scale(1.08);
+            box-shadow: 0 2px 10px rgba(0, 212, 255, 0.3);
+        }
+
+        .calendar-day.selected {
+            background: var(--primary);
+            color: black;
+            border-color: var(--primary);
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.6);
+        }
+
+        .calendar-day.today {
+            border-color: #ffd700;
+            border-width: 3px;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+            font-weight: 900;
+        }
+
+        .calendar-day.disabled {
+            opacity: 0.25;
+            cursor: not-allowed;
+            background: var(--bg);
+        }
+
+        .calendar-day.empty {
+            background: transparent;
+            border: none;
+            cursor: default;
+        }
+
+        .calendar-day.has-bookings::after {
+            content: '•';
+            position: absolute;
+            bottom: 3px;
+            color: #00ff00;
+            font-size: 18px;
+            line-height: 0;
+            text-shadow: 0 0 5px #00ff00;
+        }
+
+        body.light-mode .section h3 {
+            color: #2c3e50;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 180px;
+            margin: 10px 0;
+            background: var(--bg);
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .chart-tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .chart-tab-btn {
+            padding: 8px 14px;
+            background: var(--bg);
+            color: var(--text);
+            border: 2px solid #444;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        .chart-tab-btn:hover {
+            border-color: var(--primary);
+        }
+
+        .chart-tab-btn.active {
+            background: var(--primary);
+            color: black;
+            border-color: var(--primary);
+        }
+
+        .chart-content {
+            display: none;
+        }
+
+        .chart-content.active {
+            display: block;
+        }
+
+        .option-btn {
+            padding: 8px 12px;
+            background: var(--bg);
+            color: var(--text);
+            border: 2px solid #444;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            margin: 4px;
+            transition: all 0.2s;
+            display: inline-block;
+            min-width: 80px;
+        }
+
+        .option-btn:hover {
+            border-color: var(--primary);
+        }
+
+        .option-btn.selected {
+            background: var(--primary);
+            color: black;
+            border-color: var(--primary);
+            font-weight: bold;
+        }
+
+        .option-btn.occupied {
+            background: #ff6b6b;
+            color: white;
+            border-color: #ff6b6b;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .form-group {
+            margin-bottom: 10px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 4px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 8px;
+            border: 2px solid #444;
+            border-radius: 6px;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 14px;
+        }
+
+        body.light-mode .form-group input {
+            background: white;
+            border-color: #ddd;
+        }
+
+        button {
+            padding: 10px 15px;
+            background: var(--primary);
+            color: black;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background: #00f5ff;
+        }
+
+        button:disabled {
+            background: #666;
+            cursor: not-allowed;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 12px;
+        }
+
+        tbody tr {
+            transition: background 0.2s ease;
+        }
+
+        tbody tr:hover {
+            background: rgba(0, 212, 255, 0.1);
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        th, td {
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid #444;
+        }
+
+        td:last-child {
+            min-width: 180px;
+        }
+
+        .action-buttons {
+            white-space: nowrap;
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-modify {
+            background: #0066ff;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-modify:hover {
+            background: #0052cc;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 102, 255, 0.3);
+        }
+
+        .btn-delete {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-delete:hover {
+            background: #ff4444;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(255, 107, 107, 0.3);
+        }
+
+        body.light-mode th,
+        body.light-mode td {
+            border-bottom-color: #ddd;
+        }
+
+        th {
+            background: var(--bg);
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        body.light-mode th {
+            background: #f5f7fa;
+            color: #2c3e50;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .stat-box {
+            padding: 12px;
+            background: var(--bg);
+            border-left: 4px solid var(--primary);
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--text);
+            margin-top: 4px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-content {
+            background: var(--bg-secondary);
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid var(--primary);
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: slideIn 0.3s ease-in-out;
+            box-shadow: 0 10px 40px rgba(0, 212, 255, 0.3);
+        }
+
+        .modal-header {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--primary);
+        }
+
+        .modal-body {
+            margin-bottom: 15px;
+        }
+
+        .client-info-card {
+            background: var(--bg);
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid var(--primary);
+            margin-bottom: 20px;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.2);
+        }
+
+        .client-name {
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .client-details {
+            font-size: 13px;
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .current-booking {
+            background: rgba(255, 215, 0, 0.1);
+            padding: 8px;
+            border-radius: 5px;
+            border-left: 3px solid #ffd700;
+            margin-top: 8px;
+        }
+
+        .modal-section {
+            margin-bottom: 15px;
+        }
+
+        .modal-section label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .modal-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        /* Mobile Phones (320px - 480px) */
+        @media (max-width: 480px) {
+            body {
+                padding: 5px;
+                font-size: 11px;
+            }
+
+            h1 {
+                font-size: 1.3em;
+            }
+
+            .header-controls {
+                flex-direction: row;
+                gap: 6px;
+            }
+
+            .dark-toggle {
+                font-size: 10px;
+                padding: 5px 8px;
+            }
+
+            .language-select {
+                font-size: 10px;
+                padding: 5px 8px;
+                min-width: 100px;
+            }
+
+            .header-controls, .demo-controls {
+                flex-direction: column;
+            }
+
+            .option-btn {
+                padding: 8px 10px;
+                font-size: 11px;
+                min-width: 70px;
+                margin: 2px;
+            }
+
+            .tab-btn {
+                padding: 8px 10px;
+                font-size: 11px;
+            }
+
+            .calendar-container {
+                padding: 10px;
+                max-width: 100%;
+            }
+
+            .calendar-header {
+                padding: 6px;
+                margin-bottom: 10px;
+            }
+
+            .calendar-nav-btn {
+                padding: 6px 10px;
+                font-size: 11px;
+            }
+
+            .calendar-month-year {
+                font-size: 14px;
+            }
+
+            .calendar-weekday {
+                padding: 4px;
+                font-size: 10px;
+            }
+
+            .calendar-day {
+                padding: 4px;
+                font-size: 11px;
+                min-height: 30px;
+            }
+
+            .calendar-days {
+                gap: 3px;
+            }
+
+            .calendar-weekdays {
+                gap: 3px;
+                padding: 6px 0;
+            }
+
+            .btn-modify, .btn-delete {
+                font-size: 10px;
+                padding: 6px 8px;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+                gap: 4px;
+            }
+
+            .time-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 6px;
+                padding: 8px;
+            }
+
+            .time-grid .option-btn {
+                min-width: unset;
+                padding: 10px 6px;
+                font-size: 12px;
+            }
+
+            .table-wrapper {
+                overflow-x: auto;
+                border: 1px solid #444;
+                border-radius: 5px;
+            }
+
+            table {
+                font-size: 9px;
+                min-width: 600px;
+            }
+
+            th, td {
+                padding: 4px;
+                white-space: nowrap;
+            }
+
+            .service-badge {
+                font-size: 8px;
+                padding: 1px 4px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+
+            .stat-value {
+                font-size: 18px;
+            }
+
+            .form-group input {
+                font-size: 12px;
+                padding: 6px;
+            }
+
+            button {
+                padding: 8px 12px;
+                font-size: 11px;
+            }
+
+            .modal-content {
+                width: 95%;
+                padding: 15px;
+            }
+
+            .chart-container {
+                height: 150px;
+            }
+
+            .footer-content {
+                flex-direction: column;
+                gap: 5px;
+                font-size: 11px;
+            }
+
+            .footer-divider {
+                display: none;
+            }
+        }
+
+        /* Tablets (481px - 768px) */
+        @media (min-width: 481px) and (max-width: 768px) {
+            body {
+                padding: 8px;
+                font-size: 13px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .option-btn {
+                padding: 8px 12px;
+                font-size: 12px;
+                min-width: 75px;
+            }
+
+            .datetime-container {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .calendar-container {
+                max-width: 100%;
+            }
+
+            .calendar-day {
+                min-height: 32px;
+                font-size: 11px;
+            }
+
+            .time-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 10px;
+            }
+
+            .time-grid .option-btn {
+                padding: 12px;
+                font-size: 13px;
+            }
+
+            table {
+                font-size: 11px;
+            }
+
+            th, td {
+                padding: 6px;
+            }
+
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .chart-container {
+                height: 170px;
+            }
+        }
+
+        /* Small Laptops (769px - 1024px) */
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .container {
+                max-width: 95%;
+            }
+
+            .stats {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        /* Large Screens (1025px+) */
+        @media (min-width: 1025px) {
+            .container {
+                max-width: 1200px;
+            }
+
+            .option-btn {
+                min-width: 100px;
+            }
+
+            .datetime-container {
+                gap: 20px;
+            }
+
+            .calendar-container {
+                max-width: 380px;
+            }
+
+            .time-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* Extra Large Screens (1400px+) */
+        @media (min-width: 1400px) {
+            .datetime-container {
+                gap: 25px;
+            }
+
+            .calendar-container {
+                max-width: 400px;
+            }
+
+            .time-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+
+            .time-grid .option-btn {
+                padding: 16px;
+                font-size: 16px;
+            }
+        }
+
+        /* Landscape mode for phones */
+        @media (max-width: 768px) and (orientation: landscape) {
+            .stats {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .chart-container {
+                height: 140px;
+            }
+        }
+
+        .services-list {
+            font-size: 11px;
+            color: var(--text);
+        }
+
+        .service-badge {
+            display: inline-block;
+            background: var(--primary);
+            color: black;
+            padding: 2px 6px;
+            border-radius: 3px;
+            margin: 2px;
+            font-size: 10px;
+        }
+
+        body.light-mode .service-badge {
+            background: #3498db;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>FlowTime PRO</h1>
+            <div class="header-controls">
+                <button class="dark-toggle" onclick="toggleDarkMode()"> Mod</button>
+                <select class="language-select" onchange="changeLanguageDropdown(this.value)">
+                     <option value="DE">Deutsch</option>
+                    <option value="RO">Română</option>
+                    <option value="EN">English</option>
+                </select>
+            </div>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('client')"> CLIENT</button>
+            <button class="tab-btn" onclick="switchTab('admin')"> ADMIN</button>
+        </div>
+
+        <!-- CLIENT BOOKING TAB -->
+        <div id="client" class="tab-content active">
+            <div class="section">
+                <h3 id="t_serviciu">1️ Servicii (Selectare Multiplă)</h3>
+                <div id="serviceOptions"></div>
+            </div>
+
+            <div class="section">
+                <h3 id="t_data">2️ Data</h3>
+                <div class="datetime-container">
+                    <div class="calendar-wrapper">
+                        <div class="calendar-container">
+                            <div class="calendar-header">
+                                <button class="calendar-nav-btn" onclick="previousMonth()" id="calendarPrevBtn">◀ Ant</button>
+                                <div class="calendar-month-year" id="calendarMonthYear">Octombrie 2025</div>
+                                <button class="calendar-nav-btn" onclick="nextMonth()" id="calendarNextBtn">Urm ▶</button>
+                            </div>
+                            <div class="calendar-weekdays" id="calendarWeekdays">
+                                <div class="calendar-weekday">L</div>
+                                <div class="calendar-weekday">M</div>
+                                <div class="calendar-weekday">M</div>
+                                <div class="calendar-weekday">J</div>
+                                <div class="calendar-weekday">V</div>
+                                <div class="calendar-weekday">S</div>
+                                <div class="calendar-weekday">D</div>
+                            </div>
+                            <div class="calendar-days" id="calendarDays"></div>
+                        </div>
+                    </div>
+
+                    <div class="time-wrapper">
+                        <h3 id="t_ora" class="time-title">3️ Ora</h3>
+                        <div class="time-grid">
+                            <div id="timeOptions"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3 id="t_personal">4️ Date Personale</h3>
+                <div class="form-group">
+                    <label id="t_name">Nume:</label>
+                    <input type="text" id="clientName" placeholder="Numele complet">
+                </div>
+                <div class="form-group">
+                    <label id="t_phone">Telefon:</label>
+                    <input type="tel" id="clientPhone" placeholder="+40...">
+                </div>
+                <div class="form-group">
+                    <label id="t_email">Email:</label>
+                    <input type="email" id="clientEmail" placeholder="email@example.com">
+                </div>
+                <button onclick="confirmBooking()" id="t_confirm">✅ CONFIRMĂ</button>
+            </div>
+        </div>
+
+        <!-- ADMIN TAB -->
+        <div id="admin" class="tab-content">
+            <div class="stats">
+                <div class="stat-box">
+                    <div class="stat-value" id="todayCount">0</div>
+                    <div class="stat-label" id="stat_today">Rezervări Azi</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="revenueCount">0 lei</div>
+                    <div class="stat-label" id="stat_revenue">Venit Azi</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="totalCount">0</div>
+                    <div class="stat-label" id="stat_total">Total Rezervări</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3 id="chart_title"> Grafice Statistici</h3>
+                <div class="chart-tabs">
+                    <button class="chart-tab-btn active" onclick="switchChart('hourly')" id="chart_hourly"> Ore</button>
+                    <button class="chart-tab-btn" onclick="switchChart('service')" id="chart_service"> Servicii</button>
+                    <button class="chart-tab-btn" onclick="switchChart('weekly')" id="chart_weekly"> Săptămână</button>
+                </div>
+                
+                <div class="chart-content active" id="chart-hourly">
+                    <div class="chart-container">
+                        <canvas id="hourlyChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="chart-content" id="chart-service">
+                    <div class="chart-container">
+                        <canvas id="serviceChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="chart-content" id="chart-weekly">
+                    <div class="chart-container" style="height: 200px;">
+                        <canvas id="weeklyChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3 id="table_title"> Rezervări</h3>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th id="table_number">#</th>
+                                <th id="table_client">Client</th>
+                                <th id="table_phone">Telefon</th>
+                                <th id="table_services">Servicii</th>
+                                <th id="table_date">Data</th>
+                                <th id="table_time">Ora</th>
+                                <th id="table_actions">Acțiune</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bookingsList"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="section">
+                <button onclick="exportCSV()" id="btn_export"> CSV</button>
+                <button onclick="clearAll()" style="background: #ff6b6b; margin-top: 8px;" id="btn_clear"> Șterge</button>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <footer class="app-footer">
+            <div class="footer-content">
+                <span class="footer-text">Created by <strong>Bughy Tech</strong></span>
+                <span class="footer-divider">|</span>
+                <span class="footer-text">© 2025</span>
+                <span class="footer-divider">|</span>
+                <span class="footer-badge">PRO Edition</span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- RESCHEDULE MODAL -->
+    <div class="modal" id="rescheduleModal">
+        <div class="modal-content">
+            <div class="modal-header" id="modal_title"> Reprogramează Rezervarea</div>
+            <div class="modal-body">
+                <div id="rescheduleInfo"></div>
+                
+                <div class="modal-section">
+                    <label id="modal_select_date"> Selectează o nouă dată:</label>
+                    <div class="calendar-container" style="max-width: 100%;">
+                        <div class="calendar-header">
+                            <button class="calendar-nav-btn" onclick="reschedPreviousMonth()">◀</button>
+                            <div class="calendar-month-year" id="rescheduleMonthYear">Octombrie 2025</div>
+                            <button class="calendar-nav-btn" onclick="reschedNextMonth()">▶</button>
+                        </div>
+                        <div class="calendar-weekdays" id="rescheduleWeekdays">
+                            <div class="calendar-weekday">L</div>
+                            <div class="calendar-weekday">M</div>
+                            <div class="calendar-weekday">M</div>
+                            <div class="calendar-weekday">J</div>
+                            <div class="calendar-weekday">V</div>
+                            <div class="calendar-weekday">S</div>
+                            <div class="calendar-weekday">D</div>
+                        </div>
+                        <div class="calendar-days" id="rescheduleDates"></div>
+                    </div>
+                </div>
+
+                <div class="modal-section">
+                    <label id="modal_select_time">Selectează o nouă oră:</label>
+                    <div class="modal-options" id="rescheduleTimes"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button onclick="closeRescheduleModal()" style="background: #666;" id="modal_cancel"> Anulează</button>
+                <button onclick="confirmReschedule()" id="modal_confirm">✅ Confirmă Reprogramare</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const TRANSLATIONS = {
+            RO: {
+                // Client Section
+                occupied: "x",
+                t_serviciu: "1️ Servicii (Selectare Multiplă)",
+                t_data: "2️ Data",
+                t_ora: "3️ Ora",
+                t_personal: "4️ Date Personale",
+                t_name: "Nume:",
+                t_phone: "Telefon:",
+                t_email: "Email:",
+                t_confirm: "CONFIRMĂ",
+                currency: "LEI",
+                
+                // Admin Stats
+                stat_today: "Rezervări Azi",
+                stat_revenue: "Venit Azi",
+                stat_total: "Total Rezervări",
+                
+                // Charts
+                chart_title: " Grafice Statistici",
+                chart_hourly: " Ore",
+                chart_service: " Servicii",
+                chart_weekly: " Săptămână",
+                chart_hourly_label: "Rezervări pe Oră",
+                chart_daily_label: "Rezervări pe Zi",
+                
+                // Bookings Table
+                table_title: " Rezervări",
+                table_number: "#",
+                table_client: "Client",
+                table_phone: "Telefon",
+                table_services: "Servicii",
+                table_date: "Data",
+                table_time: "Ora",
+                table_actions: "Acțiune",
+                
+                // Buttons
+                btn_export: " CSV",
+                btn_clear: " Șterge",
+                btn_modify: "Modificare",
+                btn_delete: "Șterge",
+                
+                // Reschedule Modal
+                modal_title: " Reprogramează Rezervarea",
+                modal_select_date: " Selectează o nouă dată:",
+                modal_select_time: " Selectează o nouă oră:",
+                modal_cancel: " Anulează",
+                modal_confirm: " Confirmă Reprogramare",
+                modal_services: "Servicii:",
+                modal_current: "Curent:",
+                
+                // Test Log
+            },
+            EN: {
+                // Client Section
+                occupied: "x",
+                t_serviciu: "1️ Services (Multiple Selection)",
+                t_data: "2️ Date",
+                t_ora: "3️ Time",
+                t_personal: "4️ Personal Details",
+                t_name: "Name:",
+                t_phone: "Phone:",
+                t_email: "Email:",
+                t_confirm: " CONFIRM",
+                currency: "GBP",
+                
+                // Admin Stats
+                stat_today: "Bookings Today",
+                stat_revenue: "Revenue Today",
+                stat_total: "Total Bookings",
+                
+                // Charts
+                chart_title: " Statistics Charts",
+                chart_hourly: " Hours",
+                chart_service: " Services",
+                chart_weekly: " Week",
+                chart_hourly_label: "Bookings per Hour",
+                chart_daily_label: "Bookings per Day",
+                
+                // Bookings Table
+                table_title: " Bookings",
+                table_number: "#",
+                table_client: "Client",
+                table_phone: "Phone",
+                table_services: "Services",
+                table_date: "Date",
+                table_time: "Time",
+                table_actions: "Actions",
+                
+                // Buttons
+                btn_export: " CSV",
+                btn_clear: " Clear",
+                btn_modify: "Reschedule",
+                btn_delete: "Delete",
+                
+                // Reschedule Modal
+                modal_title: " Reschedule Booking",
+                modal_select_date: " Select a new date:",
+                modal_select_time: " Select a new time:",
+                modal_cancel: " Cancel",
+                modal_confirm: " Confirm Reschedule",
+                modal_services: "Services:",
+                modal_current: "Current:",
+                
+                // Test Log
+            },
+            DE: {
+                // Client Section
+                occupied: "x",
+                t_serviciu: "1️ Dienstleistungen (Mehrfachauswahl)",
+                t_data: "2️ Datum",
+                t_ora: "3️ Zeit",
+                t_personal: "4️ Persönliche Daten",
+                t_name: "Name:",
+                t_phone: "Telefon:",
+                t_email: "Email:",
+                t_confirm: " BESTÄTIGEN",
+                currency: "EUR",
+                
+                // Admin Stats
+                stat_today: "Buchungen Heute",
+                stat_revenue: "Umsatz Heute",
+                stat_total: "Gesamt Buchungen",
+                
+                // Charts
+                chart_title: " Statistik Diagramme",
+                chart_hourly: " Stunden",
+                chart_service: " Dienstleistungen",
+                chart_weekly: " Woche",
+                chart_hourly_label: "Buchungen pro Stunde",
+                chart_daily_label: "Buchungen pro Tag",
+                
+                // Bookings Table
+                table_title: " Buchungen",
+                table_number: "#",
+                table_client: "Kunde",
+                table_phone: "Telefon",
+                table_services: "Dienstleistungen",
+                table_date: "Datum",
+                table_time: "Zeit",
+                table_actions: "Aktionen",
+                
+                // Buttons
+                btn_export: " CSV",
+                btn_clear: " Löschen",
+                btn_modify: "Umplanen",
+                btn_delete: "Löschen",
+                
+                // Reschedule Modal
+                modal_title: " Buchung Umplanen",
+                modal_select_date: " Wählen Sie ein neues Datum:",
+                modal_select_time: " Wählen Sie eine neue Zeit:",
+                modal_cancel: " Abbrechen",
+                modal_confirm: " Umplanung Bestätigen",
+                modal_services: "Dienstleistungen:",
+                modal_current: "Aktuell:",
+                
+                // Test Log
+            }
+        };
+
+        const SERVICES = {
+            RO: [
+                { id: 1, name: "Frizură Bărbați", price: 50 },
+                { id: 2, name: "Vopsire Păr", price: 100 },
+                { id: 3, name: "Styling", price: 80 },
+                { id: 4, name: "Barbă", price: 30 },
+                { id: 5, name: "Manichiură", price: 60 },
+            ],
+            EN: [
+                { id: 1, name: "Men's Haircut", price: 25 },
+                { id: 2, name: "Hair Coloring", price: 50 },
+                { id: 3, name: "Styling", price: 40 },
+                { id: 4, name: "Beard Trim", price: 15 },
+                { id: 5, name: "Manicure", price: 30 },
+            ],
+            DE: [
+                { id: 1, name: "Herrenhaarschnitt", price: 25 },
+                { id: 2, name: "Haarfärben", price: 50 },
+                { id: 3, name: "Styling", price: 40 },
+                { id: 4, name: "Bartpflege", price: 15 },
+                { id: 5, name: "Maniküre", price: 30 },
+            ]
+        };
+
+        let currentLanguage = "RO";
+        let bookings = JSON.parse(localStorage.getItem('bookings')) || [];
+        let selectedServices = [];
+        let selectedDate = null;
+        let selectedTime = null;
+        let charts = {};
+        
+        // Calendar variables
+        let currentCalendarMonth = new Date().getMonth();
+        let currentCalendarYear = new Date().getFullYear();
+
+        // Notification system
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.textContent = message;
+            
+            const style = document.createElement('style');
+            style.textContent = `
+                .notification {
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    padding: 15px 20px;
+                    border-radius: 8px;
+                    color: white;
+                    font-weight: bold;
+                    z-index: 10000;
+                    animation: slideIn 0.3s ease-out;
+                    max-width: 400px;
+                    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+                }
+                .notification-success { background: #2ecc71; }
+                .notification-error { background: #e74c3c; }
+                .notification-warning { background: #f39c12; }
+                .notification-info { background: #3498db; }
+                @keyframes slideIn {
+                    from { transform: translateX(400px); opacity: 0; }
+                    to { transform: translateX(0); opacity: 1; }
+                }
+                @keyframes slideOut {
+                    from { transform: translateX(0); opacity: 1; }
+                    to { transform: translateX(400px); opacity: 0; }
+                }
+            `;
+            
+            if (!document.querySelector('style[data-notification-style]')) {
+                style.setAttribute('data-notification-style', 'true');
+                document.head.appendChild(style);
+            }
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease-out';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // Validation functions
+        function validateEmail(email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(email);
+        }
+
+        function validatePhone(phone) {
+            // Romanian phone format: +40... or 07... or 07XX XXX XXX
+            const phoneRegex = /^(\+40|0)[0-9]{9}$/;
+            const cleanPhone = phone.replace(/\s/g, '');
+            return phoneRegex.test(cleanPhone);
+        }
+
+        function validateBookingForm() {
+            const translations = {
+                RO: {
+                    selectService: '⚠️ Selectează cel puțin un serviciu!',
+                    selectDate: '⚠️ Selectează o dată!',
+                    selectTime: '⚠️ Selectează o oră!',
+                    enterName: '⚠️ Introdu numele complet!',
+                    enterPhone: '⚠️ Introdu un număr de telefon valid! (ex: +40721234567)',
+                    enterEmail: '⚠️ Introdu o adresă de email validă!',
+                    timeNotAvailable: '⚠️ Ora selectată nu este disponibilă!',
+                    success: '✅ Rezervare confirmată cu succes!'
+                },
+                EN: {
+                    selectService: '⚠️ Select at least one service!',
+                    selectDate: '⚠️ Select a date!',
+                    selectTime: '⚠️ Select a time!',
+                    enterName: '⚠️ Enter full name!',
+                    enterPhone: '⚠️ Enter a valid phone number! (ex: +40721234567)',
+                    enterEmail: '⚠️ Enter a valid email address!',
+                    timeNotAvailable: '⚠️ Selected time is not available!',
+                    success: '✅ Booking confirmed successfully!'
+                },
+                DE: {
+                    selectService: '⚠️ Wählen Sie mindestens einen Service!',
+                    selectDate: '⚠️ Wählen Sie ein Datum!',
+                    selectTime: '⚠️ Wählen Sie eine Uhrzeit!',
+                    enterName: '⚠️ Geben Sie den vollständigen Namen ein!',
+                    enterPhone: '⚠️ Geben Sie eine gültige Telefonnummer ein! (z.B: +40721234567)',
+                    enterEmail: '⚠️ Geben Sie eine gültige E-Mail-Adresse ein!',
+                    timeNotAvailable: '⚠️ Die gewählte Zeit ist nicht verfügbar!',
+                    success: '✅ Buchung erfolgreich bestätigt!'
+                }
+            };
+            
+            const t = translations[currentLanguage];
+            
+            if (selectedServices.length === 0) {
+                showNotification(t.selectService, 'warning');
+                return false;
+            }
+            
+            if (!selectedDate) {
+                showNotification(t.selectDate, 'warning');
+                return false;
+            }
+            
+            if (!selectedTime) {
+                showNotification(t.selectTime, 'warning');
+                return false;
+            }
+            
+            const name = document.getElementById('clientName').value.trim();
+            if (!name || name.length < 3) {
+                showNotification(t.enterName, 'warning');
+                document.getElementById('clientName').focus();
+                return false;
+            }
+            
+            const phone = document.getElementById('clientPhone').value.trim();
+            if (!validatePhone(phone)) {
+                showNotification(t.enterPhone, 'error');
+                document.getElementById('clientPhone').focus();
+                return false;
+            }
+            
+            const email = document.getElementById('clientEmail').value.trim();
+            if (!validateEmail(email)) {
+                showNotification(t.enterEmail, 'error');
+                document.getElementById('clientEmail').focus();
+                return false;
+            }
+            
+            if (!isTimeAvailable(selectedDate, selectedTime)) {
+                showNotification(t.timeNotAvailable, 'error');
+                return false;
+            }
+            
+            return true;
+        }
+
+
+        
+
+        function toggleDarkMode() {
+            document.body.classList.toggle('light-mode');
+            localStorage.setItem('lightMode', document.body.classList.contains('light-mode'));
+            updateCharts();
+        }
+
+        function changeLanguage(lang) {
+            currentLanguage = lang;
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            if (event && event.target) {
+                event.target.classList.add('active');
+            }
+            
+            // Update all translations
+            Object.keys(TRANSLATIONS[currentLanguage]).forEach(key => {
+                const els = document.querySelectorAll(`[id="${key}"]`);
+                els.forEach(el => {
+                    if (key !== 'currency') {
+                        el.textContent = TRANSLATIONS[currentLanguage][key];
+                    }
+                });
+            });
+            
+            renderServices();
+            renderCalendar();
+            renderTimes();
+            renderAdmin();
+            updateCharts();
+        }
+
+        function changeLanguageDropdown(lang) {
+            currentLanguage = lang;
+            
+            // Update all translations
+            Object.keys(TRANSLATIONS[currentLanguage]).forEach(key => {
+                const els = document.querySelectorAll(`[id="${key}"]`);
+                els.forEach(el => {
+                    if (key !== 'currency') {
+                        el.textContent = TRANSLATIONS[currentLanguage][key];
+                    }
+                });
+            });
+            
+            renderServices();
+            renderCalendar();
+            renderTimes();
+            renderAdmin();
+            updateCharts();
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(tab).classList.add('active');
+            document.querySelector(`[onclick="switchTab('${tab}')"]`).classList.add('active');
+            if (tab === 'admin') { renderAdmin(); updateCharts(); }
+        }
+
+        function selectService(serviceId) {
+            const index = selectedServices.indexOf(serviceId);
+            if (index > -1) {
+                selectedServices.splice(index, 1); // Remove if already selected
+            } else {
+                selectedServices.push(serviceId); // Add if not selected
+            }
+            renderServices();
+        }
+
+        function selectDate(dateStr) {
+            selectedDate = selectedDate === dateStr ? null : dateStr;
+            renderCalendar();
+            renderTimes();
+        }
+
+        function previousMonth() {
+            currentCalendarMonth--;
+            if (currentCalendarMonth < 0) {
+                currentCalendarMonth = 11;
+                currentCalendarYear--;
+            }
+            renderCalendar();
+        }
+
+        function nextMonth() {
+            currentCalendarMonth++;
+            if (currentCalendarMonth > 11) {
+                currentCalendarMonth = 0;
+                currentCalendarYear++;
+            }
+            renderCalendar();
+        }
+
+        function renderCalendar() {
+            const monthNames = {
+                RO: ['Ianuarie', 'Februarie', 'Martie', 'Aprilie', 'Mai', 'Iunie', 'Iulie', 'August', 'Septembrie', 'Octombrie', 'Noiembrie', 'Decembrie'],
+                EN: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+                DE: ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember']
+            };
+
+            const weekdayNames = {
+                RO: ['L', 'M', 'M', 'J', 'V', 'S', 'D'],
+                EN: ['M', 'T', 'W', 'T', 'F', 'S', 'S'],
+                DE: ['M', 'D', 'M', 'D', 'F', 'S', 'S']
+            };
+
+            const navButtons = {
+                RO: { prev: '◀ Ant', next: 'Urm ▶' },
+                EN: { prev: '◀ Prev', next: 'Next ▶' },
+                DE: { prev: '◀ Zurück', next: 'Weiter ▶' }
+            };
+
+            // Update navigation button text
+            document.getElementById('calendarPrevBtn').textContent = navButtons[currentLanguage].prev;
+            document.getElementById('calendarNextBtn').textContent = navButtons[currentLanguage].next;
+
+            // Update weekday names
+            const weekdayHtml = weekdayNames[currentLanguage].map(day => 
+                `<div class="calendar-weekday">${day}</div>`
+            ).join('');
+            document.getElementById('calendarWeekdays').innerHTML = weekdayHtml;
+
+            const monthName = monthNames[currentLanguage][currentCalendarMonth];
+            document.getElementById('calendarMonthYear').textContent = `${monthName} ${currentCalendarYear}`;
+
+            // Get first day of month and number of days
+            const firstDay = new Date(currentCalendarYear, currentCalendarMonth, 1);
+            const lastDay = new Date(currentCalendarYear, currentCalendarMonth + 1, 0);
+            const numDays = lastDay.getDate();
+            const startDay = firstDay.getDay();
+            const adjustedStartDay = startDay === 0 ? 6 : startDay - 1; // Adjust so Monday is 0
+
+            // Get today
+            const today = new Date();
+            const todayStr = formatDate(today);
+
+            // Count bookings per day
+            const bookingCounts = {};
+            bookings.forEach(b => {
+                bookingCounts[b.date] = (bookingCounts[b.date] || 0) + 1;
+            });
+
+            let html = '';
+
+            // Empty cells before first day
+            for (let i = 0; i < adjustedStartDay; i++) {
+                html += '<div class="calendar-day empty"></div>';
+            }
+
+            // Days of the month
+            for (let day = 1; day <= numDays; day++) {
+                const date = new Date(currentCalendarYear, currentCalendarMonth, day);
+                const dateStr = formatDate(date);
+                const isPast = date < today && dateStr !== todayStr;
+                const isToday = dateStr === todayStr;
+                const isSelected = selectedDate === dateStr;
+                const hasBookings = bookingCounts[dateStr] > 0;
+
+                let classes = 'calendar-day';
+                if (isPast) classes += ' disabled';
+                if (isToday) classes += ' today';
+                if (isSelected) classes += ' selected';
+                if (hasBookings) classes += ' has-bookings';
+
+                const onclick = isPast ? '' : `onclick="selectDate('${dateStr}')"`;
+                html += `<div class="${classes}" ${onclick}>${day}</div>`;
+            }
+
+            document.getElementById('calendarDays').innerHTML = html;
+        }
+
+        function selectTime(time) {
+            selectedTime = selectedTime === time ? null : time;
+            renderTimes();
+        }
+
+        function isTimeAvailable(date, time, excludeId = null) {
+            return !bookings.some(b => b.date === date && b.time === time && b.id !== excludeId);
+        }
+
+        function confirmBooking() {
+            // Validate form
+            if (!validateBookingForm()) {
+                return;
+            }
+
+            const name = document.getElementById('clientName').value.trim();
+            const phone = document.getElementById('clientPhone').value.trim();
+            const email = document.getElementById('clientEmail').value.trim();
+
+            const servicesData = SERVICES[currentLanguage];
+            const selectedServicesList = selectedServices.map(id => {
+                const service = servicesData.find(s => s.id === id);
+                return {
+                    id: service.id,
+                    name: service.name,
+                    price: service.price
+                };
+            });
+
+            const totalPrice = selectedServicesList.reduce((sum, s) => sum + s.price, 0);
+
+            const booking = {
+                id: Date.now(),
+                services: selectedServicesList,
+                date: selectedDate,
+                time: selectedTime,
+                client: name,
+                phone: phone,
+                email: email,
+                price: totalPrice
+            };
+
+            bookings.push(booking);
+            localStorage.setItem('bookings', JSON.stringify(bookings));
+
+            // Show success notification
+            const successMessages = {
+                RO: `✅ Rezervare confirmată! ${name} - ${selectedDate} ${selectedTime}`,
+                EN: `✅ Booking confirmed! ${name} - ${selectedDate} ${selectedTime}`,
+                DE: `✅ Buchung bestätigt! ${name} - ${selectedDate} ${selectedTime}`
+            };
+            showNotification(successMessages[currentLanguage], 'success');
+
+            // Clear form
+            document.getElementById('clientName').value = '';
+            document.getElementById('clientPhone').value = '';
+            document.getElementById('clientEmail').value = '';
+            selectedServices = [];
+            selectedDate = null;
+            selectedTime = null;
+
+            renderServices();
+            renderCalendar();
+            renderTimes();
+        }
+
+        function getNextDays(n = 7) {
+            const days = [];
+            for (let i = 0; i < n; i++) {
+                const d = new Date();
+                d.setDate(d.getDate() + i);
+                days.push(d);
+            }
+            return days;
+        }
+
+        function formatDate(d) {
+            return d.toISOString().split('T')[0];
+        }
+
+        function renderServices() {
+            const services = SERVICES[currentLanguage];
+            const currency = TRANSLATIONS[currentLanguage].currency;
+            const html = services.map(s => `
+                <button class="option-btn ${selectedServices.includes(s.id) ? 'selected' : ''}" onclick="selectService(${s.id})">
+                    ${s.name} - ${s.price} ${currency}
+                </button>
+            `).join('');
+            document.getElementById('serviceOptions').innerHTML = html;
+        }
+
+        function renderTimes() {
+            const times = ['09:00', '10:00', '11:00', '12:00', '14:00', '15:00', '16:00', '17:00'];
+            const html = times.map(t => {
+                const available = !selectedDate || isTimeAvailable(selectedDate, t);
+                return `
+                    <button class="option-btn ${selectedTime === t ? 'selected' : ''} ${!available ? 'occupied' : ''}"
+                        onclick="${available ? `selectTime('${t}')` : ''}"
+                        ${!available ? 'disabled' : ''}>
+                        ${t}
+                    </button>
+                `;
+            }).join('');
+            document.getElementById('timeOptions').innerHTML = html;
+        }
+
+        function renderAdmin() {
+            const today = formatDate(new Date());
+            const todayBookings = bookings.filter(b => b.date === today);
+            const revenue = bookings.reduce((sum, b) => sum + b.price, 0);
+            const currency = TRANSLATIONS[currentLanguage].currency;
+
+            document.getElementById('todayCount').textContent = todayBookings.length;
+            document.getElementById('revenueCount').textContent = bookings.filter(b => b.date === today).reduce((sum, b) => sum + b.price, 0) + ' ' + currency;
+            document.getElementById('totalCount').textContent = bookings.length;
+
+            const html = bookings.map((b, i) => {
+                const servicesText = b.services ? b.services.map(s => s.name).join(', ') : (b.service || 'N/A');
+                const servicesBadges = b.services ? b.services.map(s => `<span class="service-badge">${s.name}</span>`).join('') : `<span class="service-badge">${b.service || 'N/A'}</span>`;
+                
+                const t = TRANSLATIONS[currentLanguage];
+                const modifyText = t.btn_modify || 'Modificare';
+                const deleteText = t.btn_delete || 'Șterge';
+                
+                return `
+                <tr>
+                    <td>${i + 1}</td>
+                    <td><strong>${b.client}</strong></td>
+                    <td>${b.phone || 'N/A'}</td>
+                    <td class="services-list">${servicesBadges}</td>
+                    <td>${b.date}</td>
+                    <td><strong>${b.time}</strong></td>
+                    <td class="action-buttons">
+                        <button onclick="openRescheduleModal(${b.id})" class="btn-modify">
+                             ${modifyText}
+                        </button>
+                        <button onclick="deleteBooking(${b.id})" class="btn-delete">
+                             ${deleteText}
+                        </button>
+                    </td>
+                </tr>
+            `}).join('');
+            document.getElementById('bookingsList').innerHTML = html;
+        }
+
+        function openRescheduleModal(bookingId) {
+            const booking = bookings.find(b => b.id === bookingId);
+            if (!booking) return;
+
+            const t = TRANSLATIONS[currentLanguage];
+            const servicesText = booking.services ? booking.services.map(s => s.name).join(', ') : (booking.service || 'N/A');
+            
+            const infoText = `
+                <div class="client-info-card">
+                    <div class="client-name"> ${booking.client}</div>
+                    <div class="client-details">
+                        <div> ${t.table_phone}: <strong>${booking.phone || 'N/A'}</strong></div>
+                        <div> Email: <strong>${booking.email || 'N/A'}</strong></div>
+                        <div>${t.modal_services} <strong>${servicesText}</strong></div>
+                        <div class="current-booking">
+                            <strong> ${t.modal_current}</strong><br>
+                             ${booking.date}  ${booking.time}
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('rescheduleInfo').innerHTML = infoText;
+            document.getElementById('rescheduleModal').classList.add('active');
+
+            window.rescheduleBookingId = bookingId;
+            window.rescheduleNewDate = null;
+            window.rescheduleNewTime = null;
+            
+            // Initialize reschedule calendar to current month
+            window.rescheduleCalendarMonth = new Date().getMonth();
+            window.rescheduleCalendarYear = new Date().getFullYear();
+
+            renderRescheduleDates();
+            renderRescheduleTimes();
+        }
+
+        function reschedPreviousMonth() {
+            window.rescheduleCalendarMonth--;
+            if (window.rescheduleCalendarMonth < 0) {
+                window.rescheduleCalendarMonth = 11;
+                window.rescheduleCalendarYear--;
+            }
+            renderRescheduleDates();
+        }
+
+        function reschedNextMonth() {
+            window.rescheduleCalendarMonth++;
+            if (window.rescheduleCalendarMonth > 11) {
+                window.rescheduleCalendarMonth = 0;
+                window.rescheduleCalendarYear++;
+            }
+            renderRescheduleDates();
+        }
+
+        function closeRescheduleModal() {
+            document.getElementById('rescheduleModal').classList.remove('active');
+        }
+
+        function selectRescheduleDate(dateStr) {
+            window.rescheduleNewDate = window.rescheduleNewDate === dateStr ? null : dateStr;
+            renderRescheduleDates();
+            renderRescheduleTimes();
+        }
+
+        function selectRescheduleTime(time) {
+            if (!window.rescheduleNewDate || !isTimeAvailable(window.rescheduleNewDate, time, window.rescheduleBookingId)) return;
+            window.rescheduleNewTime = window.rescheduleNewTime === time ? null : time;
+            renderRescheduleTimes();
+        }
+
+        function renderRescheduleDates() {
+            const monthNames = {
+                RO: ['Ianuarie', 'Februarie', 'Martie', 'Aprilie', 'Mai', 'Iunie', 'Iulie', 'August', 'Septembrie', 'Octombrie', 'Noiembrie', 'Decembrie'],
+                EN: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+                DE: ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember']
+            };
+
+            const weekdayNames = {
+                RO: ['L', 'M', 'M', 'J', 'V', 'S', 'D'],
+                EN: ['M', 'T', 'W', 'T', 'F', 'S', 'S'],
+                DE: ['M', 'D', 'M', 'D', 'F', 'S', 'S']
+            };
+
+            // Update weekday names
+            const weekdayHtml = weekdayNames[currentLanguage].map(day => 
+                `<div class="calendar-weekday">${day}</div>`
+            ).join('');
+            document.getElementById('rescheduleWeekdays').innerHTML = weekdayHtml;
+
+            const monthName = monthNames[currentLanguage][window.rescheduleCalendarMonth];
+            document.getElementById('rescheduleMonthYear').textContent = `${monthName} ${window.rescheduleCalendarYear}`;
+
+            const firstDay = new Date(window.rescheduleCalendarYear, window.rescheduleCalendarMonth, 1);
+            const lastDay = new Date(window.rescheduleCalendarYear, window.rescheduleCalendarMonth + 1, 0);
+            const numDays = lastDay.getDate();
+            const startDay = firstDay.getDay();
+            const adjustedStartDay = startDay === 0 ? 6 : startDay - 1;
+
+            const today = new Date();
+            const todayStr = formatDate(today);
+
+            let html = '';
+
+            // Empty cells before first day
+            for (let i = 0; i < adjustedStartDay; i++) {
+                html += '<div class="calendar-day empty"></div>';
+            }
+
+            // Days of the month
+            for (let day = 1; day <= numDays; day++) {
+                const date = new Date(window.rescheduleCalendarYear, window.rescheduleCalendarMonth, day);
+                const dateStr = formatDate(date);
+                const isPast = date < today && dateStr !== todayStr;
+                const isToday = dateStr === todayStr;
+                const isSelected = window.rescheduleNewDate === dateStr;
+
+                let classes = 'calendar-day';
+                if (isPast) classes += ' disabled';
+                if (isToday) classes += ' today';
+                if (isSelected) classes += ' selected';
+
+                const onclick = isPast ? '' : `onclick="selectRescheduleDate('${dateStr}')"`;
+                html += `<div class="${classes}" ${onclick}>${day}</div>`;
+            }
+
+            document.getElementById('rescheduleDates').innerHTML = html;
+        }
+
+        function renderRescheduleTimes() {
+            const times = ['09:00', '10:00', '11:00', '12:00', '14:00', '15:00', '16:00', '17:00'];
+            const html = times.map(t => {
+                const available = !window.rescheduleNewDate || isTimeAvailable(window.rescheduleNewDate, t, window.rescheduleBookingId);
+                return `
+                    <button class="option-btn ${window.rescheduleNewTime === t ? 'selected' : ''} ${!available ? 'occupied' : ''}"
+                        onclick="${available ? `selectRescheduleTime('${t}')` : ''}"
+                        ${!available ? 'disabled' : ''}>
+                        ${t}
+                    </button>
+                `;
+            }).join('');
+            document.getElementById('rescheduleTimes').innerHTML = html;
+        }
+
+        function confirmReschedule() {
+            if (!window.rescheduleNewDate || !window.rescheduleNewTime) {
+                const warningMessages = {
+                    RO: '⚠️ Selectează noua dată și oră!',
+                    EN: '⚠️ Select new date and time!',
+                    DE: '⚠️ Wählen Sie neues Datum und Uhrzeit!'
+                };
+                showNotification(warningMessages[currentLanguage], 'warning');
+                return;
+            }
+
+            const booking = bookings.find(b => b.id === window.rescheduleBookingId);
+            if (booking) {
+                const oldDate = booking.date;
+                const oldTime = booking.time;
+                
+                booking.date = window.rescheduleNewDate;
+                booking.time = window.rescheduleNewTime;
+                localStorage.setItem('bookings', JSON.stringify(bookings));
+                
+                const successMessages = {
+                    RO: `✅ ${booking.client} reprogramat!\n ${oldDate} ${oldTime} → ${window.rescheduleNewDate} ${window.rescheduleNewTime}`,
+                    EN: `✅ ${booking.client} rescheduled!\n ${oldDate} ${oldTime} → ${window.rescheduleNewDate} ${window.rescheduleNewTime}`,
+                    DE: `✅ ${booking.client} umgeplant!\n ${oldDate} ${oldTime} → ${window.rescheduleNewDate} ${window.rescheduleNewTime}`
+                };
+                showNotification(successMessages[currentLanguage], 'success');
+                
+                renderAdmin();
+                closeRescheduleModal();
+                updateCharts();
+            }
+        }
+
+        function deleteBooking(id) {
+            const booking = bookings.find(b => b.id === id);
+            if (!booking) return;
+            
+            const confirmMessages = {
+                RO: `❌ Confirmi ștergerea rezervării pentru ${booking.client}?\n ${booking.date} la ${booking.time}`,
+                EN: `❌ Confirm deletion of booking for ${booking.client}?\n ${booking.date} at ${booking.time}`,
+                DE: `❌ Bestätigen Sie das Löschen der Buchung für ${booking.client}?\n ${booking.date} um ${booking.time}`
+            };
+            
+            if (!confirm(confirmMessages[currentLanguage])) {
+                return;
+            }
+            
+            bookings = bookings.filter(b => b.id !== id);
+            localStorage.setItem('bookings', JSON.stringify(bookings));
+            
+            const successMessages = {
+                RO: `✅ Rezervarea pentru ${booking.client} a fost ștearsă`,
+                EN: `✅ Booking for ${booking.client} has been deleted`,
+                DE: `✅ Buchung für ${booking.client} wurde gelöscht`
+            };
+            showNotification(successMessages[currentLanguage], 'success');
+            
+            renderAdmin();
+            updateCharts();
+        }
+
+        function clearAll() {
+            if (!confirm('Sigur vrei să ștergi TOATE rezervările?')) return;
+            bookings = [];
+            localStorage.setItem('bookings', JSON.stringify(bookings));
+            renderAdmin();
+            updateCharts();
+        }
+
+        function exportCSV() {
+            const currency = TRANSLATIONS[currentLanguage].currency;
+            const header = ['#', 'Client', 'Telefon', 'Servicii', 'Data', 'Ora', 'Pret (' + currency + ')'];
+            const rows = bookings.map((b, i) => {
+                const servicesText = b.services ? b.services.map(s => s.name).join(' + ') : (b.service || 'N/A');
+                return [i + 1, b.client, b.phone || 'N/A', servicesText, b.date, b.time, b.price];
+            });
+
+            let csv = header.join(',') + '\n';
+            rows.forEach(row => {
+                csv += row.join(',') + '\n';
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'rezervari.csv';
+            a.click();
+        }
+
+        function switchChart(type) {
+            document.querySelectorAll('.chart-tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.chart-content').forEach(content => content.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('chart-' + type).classList.add('active');
+            updateCharts();
+        }
+
+        function updateCharts() {
+            const isDark = !document.body.classList.contains('light-mode');
+            const textColor = isDark ? '#ffffff' : '#2c3e50';
+            const gridColor = isDark ? '#444' : '#ddd';
+            const t = TRANSLATIONS[currentLanguage];
+
+            // Hourly Chart
+            const hourlyData = {};
+            bookings.forEach(b => {
+                hourlyData[b.time] = (hourlyData[b.time] || 0) + 1;
+            });
+
+            if (charts.hourly) charts.hourly.destroy();
+            charts.hourly = new Chart(document.getElementById('hourlyChart'), {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(hourlyData),
+                    datasets: [{
+                        label: t.chart_hourly_label,
+                        data: Object.values(hourlyData),
+                        backgroundColor: 'rgba(0, 212, 255, 0.5)',
+                        borderColor: 'rgba(0, 212, 255, 1)',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, ticks: { color: textColor }, grid: { color: gridColor } },
+                        x: { ticks: { color: textColor }, grid: { color: gridColor } }
+                    },
+                    plugins: {
+                        legend: { labels: { color: textColor } }
+                    }
+                }
+            });
+
+            // Service Chart
+            const serviceData = {};
+            bookings.forEach(b => {
+                if (b.services) {
+                    b.services.forEach(s => {
+                        serviceData[s.name] = (serviceData[s.name] || 0) + 1;
+                    });
+                } else if (b.service) {
+                    serviceData[b.service] = (serviceData[b.service] || 0) + 1;
+                }
+            });
+
+            if (charts.service) charts.service.destroy();
+            charts.service = new Chart(document.getElementById('serviceChart'), {
+                type: 'pie',
+                data: {
+                    labels: Object.keys(serviceData),
+                    datasets: [{
+                        data: Object.values(serviceData),
+                        backgroundColor: ['#00d4ff', '#ff6b6b', '#ffd700', '#00ff00', '#ff00ff']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { labels: { color: textColor } }
+                    }
+                }
+            });
+
+            // Weekly Chart
+            const weeklyData = {};
+            bookings.forEach(b => {
+                weeklyData[b.date] = (weeklyData[b.date] || 0) + 1;
+            });
+
+            if (charts.weekly) charts.weekly.destroy();
+            charts.weekly = new Chart(document.getElementById('weeklyChart'), {
+                type: 'line',
+                data: {
+                    labels: Object.keys(weeklyData),
+                    datasets: [{
+                        label: t.chart_daily_label,
+                        data: Object.values(weeklyData),
+                        backgroundColor: 'rgba(0, 212, 255, 0.2)',
+                        borderColor: 'rgba(0, 212, 255, 1)',
+                        borderWidth: 2,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, ticks: { color: textColor }, grid: { color: gridColor } },
+                        x: { ticks: { color: textColor }, grid: { color: gridColor } }
+                    },
+                    plugins: {
+                        legend: { labels: { color: textColor } }
+                    }
+                }
+            });
+        }
+
+        
+
+        
+
+        if (localStorage.getItem('lightMode') === 'true') {
+            document.body.classList.add('light-mode');
+        }
+
+        // Initialize translations
+        Object.keys(TRANSLATIONS[currentLanguage]).forEach(key => {
+            const els = document.querySelectorAll(`[id="${key}"]`);
+            els.forEach(el => {
+                if (key !== 'currency') {
+                    el.textContent = TRANSLATIONS[currentLanguage][key];
+                }
+            });
+        });
+
+        renderServices();
+        renderCalendar();
+        renderTimes();
+    </script>
+</body>
+</html>
